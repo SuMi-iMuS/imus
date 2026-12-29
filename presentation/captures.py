@@ -65,8 +65,18 @@ def main():
             photo(f"4-menu-{numero:02d}")
         faire("xdotool key Escape")
 
-        ouvrir("firefox-esr --width 1500 --height 880 https://fr.wikipedia.org/wiki/Linux", 40)
-        photo("5-firefox")
+        # Comme un utilisateur : clic sur l'icône Firefox de la barre des tâches
+        faire("xdotool mousemove 57 1060 click 1")
+        for essai in range(1, 5):
+            time.sleep(20)
+            photo(f"5-firefox-{essai}")
+        for commande in ("ps -u imus -o pid,etime,args | grep -i firefox | cut -c1-200",
+                         "journalctl -b --no-pager | grep -iE 'firefox|denied|oom|segfault' | tail -n 25",
+                         "free -m"):
+            print("---", commande, machine.executer(commande)[1], sep="\n", flush=True)
+        faire("timeout 40 firefox-esr --new-window https://fr.wikipedia.org/wiki/Linux 2>&1")
+        time.sleep(20)
+        photo("6-firefox-page")
     finally:
         machine.arreter()
 
