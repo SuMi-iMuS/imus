@@ -1,0 +1,30 @@
+#!/bin/sh
+# Lancé par l'installateur dans le système tout juste installé.
+
+# 1. Dépôts de mise à jour. Les réglages d'origine oublient « contrib » et
+#    « non-free » : nikto et unrar ne recevraient alors plus de mises à jour.
+for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+    [ -f "$f" ] || continue
+    if grep -qE 'deb\.debian\.org|security\.debian\.org|/run/live/medium' "$f"; then
+        rm -f "$f"
+    fi
+done
+cat > /etc/apt/sources.list.d/debian.sources <<'FIN'
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie trixie-updates
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.debian.org/debian-security
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+FIN
+
+# 2. L'installateur ne sert plus une fois iMuS installé
+DEBIAN_FRONTEND=noninteractive apt-get -y purge calamares || true
+rm -rf /etc/calamares
+
+exit 0

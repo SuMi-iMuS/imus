@@ -1,0 +1,38 @@
+---
+componentName: imus
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 960px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "iMuS"
+    shortProductName:    "iMuS"
+    version:             "@IMUS_VERSION@"
+    shortVersion:        "@IMUS_VERSION@"
+    versionedName:       "iMuS @IMUS_VERSION@"
+    shortVersionedName:  "iMuS @IMUS_VERSION@"
+    # Garder « Debian » : voir /etc/default/grub.d/imus.cfg
+    bootloaderEntryName: "Debian"
+    productUrl:          "https://www.debian.org"
+    supportUrl:          "https://www.debian.org/support"
+    knownIssuesUrl:      "https://www.debian.org/Bugs"
+    releaseNotesUrl:     "https://www.debian.org/releases/trixie/"
+
+images:
+    productLogo:    "logo.png"
+    productIcon:    "logo.png"
+    productWelcome: "banniere.png"
+
+slideshow:    "show.qml"
+slideshowAPI: 2
+
+style:
+    SidebarBackground:        "#16202B"
+    SidebarText:              "#EFE6D2"
+    SidebarTextCurrent:       "#16202B"
+    SidebarBackgroundCurrent: "#F2B441"

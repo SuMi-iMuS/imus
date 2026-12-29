@@ -1,0 +1,81 @@
+#!/bin/sh
+# Remplace l'identité de Debian par celle d'iMuS.
+# Les fichiers de Debian sont « détournés » (dpkg-divert) et non modifiés :
+# ainsi une mise à jour ne remet pas le nom ou le logo Debian.
+set -e
+. /usr/share/imus/version
+
+remplacer() {   # remplacer FICHIER CIBLE : FICHIER devient un lien vers CIBLE
+    dpkg-divert --quiet --local --rename --divert "$1.debian" --add "$1"
+    mkdir -p "$(dirname "$1")"
+    ln -sfn "$2" "$1"
+}
+
+# --- Nom du système
+dpkg-divert --quiet --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+cat > /usr/lib/os-release <<FIN
+PRETTY_NAME="iMuS $IMUS_VERSION"
+NAME="iMuS"
+VERSION_ID="$IMUS_VERSION"
+VERSION="$IMUS_VERSION"
+VERSION_CODENAME=$DEBIAN_NOM
+DEBIAN_CODENAME=$DEBIAN_NOM
+ID=imus
+ID_LIKE=debian
+LOGO=imus
+FIN
+[ "$(. /etc/os-release && echo "$ID")" = imus ] || { echo "ERREUR : /etc/os-release n'est pas celui d'iMuS"; exit 1; }
+
+for f in /etc/issue /etc/issue.net; do
+    dpkg-divert --quiet --local --rename --divert "$f.debian" --add "$f"
+done
+printf 'iMuS %s \\n \\l\n\n' "$IMUS_VERSION" > /etc/issue
+printf 'iMuS %s\n' "$IMUS_VERSION" > /etc/issue.net
+printf 'iMuS %s, base Debian 13. Outils : imus-outil\n' "$IMUS_VERSION" > /etc/motd
+
+# --- Fond d'écran : tous les chemins par défaut inscrits dans xfdesktop
+FOND=/usr/share/backgrounds/imus/imus.png
+[ -f "$FOND" ] || { echo "ERREUR : fond d'écran absent"; exit 1; }
+for chemin in /usr/share/images/desktop-base/default \
+    $(grep -aoE '/usr/share/(images|backgrounds)/[A-Za-z0-9_./-]+' /usr/bin/xfdesktop | sort -u); do
+    [ -d "$chemin" ] && continue
+    [ "$chemin" = /usr/share/images/desktop-base/default ] || echo "Fond par défaut trouvé dans xfdesktop : $chemin"
+    [ -L "$chemin" ] && [ "$(readlink "$chemin")" = "$FOND" ] && continue
+    remplacer "$chemin" "$FOND"
+done
+
+# --- Image de l'utilisateur (Debian y met son logo)
+if [ -e /etc/skel/.face ]; then
+    # rangée hors de /etc/skel, qui est recopié chez chaque nouvel utilisateur
+    dpkg-divert --quiet --local --rename --divert /usr/share/imus/face.debian --add /etc/skel/.face
+    ln -sfn /usr/share/pixmaps/imus.png /etc/skel/.face
+fi
+gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
+
+# --- Animation de démarrage : le thème « spinner » avec le logo et les couleurs
+# d'iMuS. Il sait aussi demander le mot de passe d'un disque chiffré.
+SRC=/usr/share/plymouth/themes/spinner
+DST=/usr/share/plymouth/themes/imus
+if [ -f "$SRC/spinner.plymouth" ]; then
+    mkdir -p "$DST"
+    cp -a "$SRC/." "$DST/"
+    rm -f "$DST/spinner.plymouth"
+    sed -e 's/^Name=.*/Name=iMuS/' \
+        -e '/^Name\[/d' \
+        -e "s|^ImageDir=.*|ImageDir=$DST|" \
+        -e 's/^BackgroundStartColor=.*/BackgroundStartColor=0x16202B/' \
+        -e 's/^BackgroundEndColor=.*/BackgroundEndColor=0x16202B/' \
+        -e 's/^WatermarkVerticalAlignment=.*/WatermarkVerticalAlignment=.42/' \
+        "$SRC/spinner.plymouth" > "$DST/imus.plymouth"
+    cp /usr/share/imus/logo-demarrage.png "$DST/watermark.png"
+    plymouth-set-default-theme imus
+    update-initramfs -u -k all
+else
+    echo "ATTENTION : thème plymouth « spinner » absent, animation Debian conservée"
+fi
+
+# --- Sécurité de base : pare-feu actif, Tor éteint tant qu'on ne le demande pas
+[ -f /etc/ufw/ufw.conf ] || cp /usr/share/ufw/ufw.conf /etc/ufw/ufw.conf
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+grep -q '^ENABLED=yes' /etc/ufw/ufw.conf
+systemctl disable tor.service || true

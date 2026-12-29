@@ -1,0 +1,3 @@
+# Copié dans l'ISO pour installer iMuS sans Internet (anciens PC, BIOS).
+# Séparé de la liste UEFI : les deux paquets GRUB sont incompatibles entre eux.
+grub-pc

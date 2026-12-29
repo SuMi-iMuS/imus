@@ -1,0 +1,63 @@
+# Menu des outils iMuS
+# commande | catégorie | type (cli = terminal, gui = fenêtre) | nom | description | exemple
+nmap|reseau|cli|Nmap|Trouve les appareils d'un réseau et leurs ports ouverts|nmap -sV 192.168.1.1
+zenmap|reseau|gui|Zenmap|Nmap avec une interface graphique|
+masscan|reseau|cli|Masscan|Balayage de ports très rapide|sudo masscan 192.168.1.0/24 -p80,443 --rate 1000
+arp-scan|reseau|cli|arp-scan|Liste les appareils du réseau local|sudo arp-scan --localnet
+netdiscover|reseau|cli|Netdiscover|Découvre les appareils du réseau en direct|sudo netdiscover -r 192.168.1.0/24
+dnsrecon|reseau|cli|DNSRecon|Analyse la configuration DNS d'un domaine|dnsrecon -d mondomaine.fr
+dnsenum|reseau|cli|dnsenum|Énumère les sous-domaines d'un domaine|dnsenum mondomaine.fr
+fierce|reseau|cli|Fierce|Recherche de sous-domaines|fierce --domain mondomaine.fr
+whois|reseau|cli|Whois|Informations d'enregistrement d'un domaine|whois mondomaine.fr
+dig|reseau|cli|dig|Interroge un serveur DNS|dig mondomaine.fr MX
+mtr|reseau|cli|MTR|Suit le chemin des paquets et leur perte|mtr debian.org
+nc|reseau|cli|Netcat|Ouvre ou écoute une connexion réseau|nc -lvp 4444
+nbtscan|reseau|cli|nbtscan|Noms NetBIOS du réseau local|nbtscan 192.168.1.0/24
+smbclient|reseau|cli|smbclient|Parcourt les partages Windows|smbclient -L //192.168.1.10
+smbmap|reseau|cli|SMBMap|Droits d'accès sur les partages Windows|smbmap -H 192.168.1.10
+sslscan|reseau|cli|sslscan|Vérifie le chiffrement HTTPS d'un serveur|sslscan mondomaine.fr
+hping3|reseau|cli|hping3|Fabrique et envoie des paquets sur mesure|sudo hping3 -S -p 80 -c 3 192.168.1.1
+sqlmap|web|cli|sqlmap|Teste les injections SQL d'un site|sqlmap -u "http://localhost/page?id=1"
+nikto|web|cli|Nikto|Cherche les défauts connus d'un serveur web|nikto -h http://localhost
+ffuf|web|cli|ffuf|Cherche des pages cachées à partir d'une liste|ffuf -w liste.txt -u http://localhost/FUZZ
+gobuster|web|cli|Gobuster|Cherche des dossiers et sous-domaines|gobuster dir -u http://localhost -w liste.txt
+dirb|web|cli|DIRB|Cherche des dossiers avec une liste intégrée|dirb http://localhost
+wfuzz|web|cli|Wfuzz|Teste les paramètres d'une page web|wfuzz -w liste.txt http://localhost/FUZZ
+whatweb|web|cli|WhatWeb|Identifie les technologies d'un site|whatweb http://localhost
+john|motsdepasse|cli|John the Ripper|Teste la solidité de mots de passe hachés|john --wordlist=liste.txt empreintes.txt
+hashcat|motsdepasse|cli|Hashcat|Teste des empreintes avec la carte graphique|hashcat -m 0 empreintes.txt liste.txt
+hashid|motsdepasse|cli|hashID|Devine le type d'une empreinte|hashid 5f4dcc3b5aa765d61d8327deb882cf99
+hydra|motsdepasse|cli|Hydra|Teste des identifiants sur un service réseau|hydra -l test -P liste.txt ssh://192.168.1.10
+medusa|motsdepasse|cli|Medusa|Teste des identifiants en parallèle|medusa -h 192.168.1.10 -u test -P liste.txt -M ssh
+ncrack|motsdepasse|cli|Ncrack|Teste l'authentification de services réseau|ncrack -p 22 192.168.1.10
+crunch|motsdepasse|cli|Crunch|Fabrique des listes de mots|crunch 4 4 0123456789 -o liste.txt
+ophcrack|motsdepasse|gui|Ophcrack|Analyse les mots de passe Windows|
+aircrack-ng|wifi|cli|Aircrack-ng|Teste la clé d'un réseau Wi-Fi à partir d'une capture|aircrack-ng -w liste.txt capture.cap
+airodump-ng|wifi|cli|Airodump-ng|Liste les réseaux Wi-Fi autour de toi|sudo airodump-ng wlan0mon
+wifite|wifi|cli|Wifite|Audit Wi-Fi guidé|sudo wifite
+reaver|wifi|cli|Reaver|Teste la protection WPS d'une box|sudo reaver -i wlan0mon -b AA:BB:CC:DD:EE:FF
+bully|wifi|cli|Bully|Autre test de la protection WPS|sudo bully wlan0mon -b AA:BB:CC:DD:EE:FF
+macchanger|wifi|cli|MAC Changer|Change l'adresse MAC d'une carte réseau|sudo macchanger -r wlan0
+wireshark|trafic|gui|Wireshark|Capture et analyse le trafic réseau|
+tshark|trafic|cli|TShark|Wireshark dans le terminal|tshark -i wlan0
+tcpdump|trafic|cli|tcpdump|Capture rapide du trafic|sudo tcpdump -i wlan0 -n
+ettercap|trafic|cli|Ettercap|Étudie les attaques par interception sur un réseau de test|sudo ettercap -G
+bettercap|trafic|cli|bettercap|Surveillance et tests de réseaux|sudo bettercap -iface wlan0
+dsniff|trafic|cli|dsniff|Repère les mots de passe envoyés en clair|sudo dsniff -i wlan0
+binwalk|fichiers|cli|Binwalk|Trouve les fichiers cachés dans un firmware|binwalk firmware.bin
+foremost|fichiers|cli|Foremost|Récupère des fichiers effacés|foremost -i disque.img -o recuperation
+testdisk|fichiers|cli|TestDisk|Répare des partitions perdues|sudo testdisk
+photorec|fichiers|cli|PhotoRec|Récupère photos et documents effacés|sudo photorec
+fls|fichiers|cli|The Sleuth Kit|Analyse le contenu d'une image disque|fls -r disque.img
+exiftool|fichiers|cli|ExifTool|Lit les données cachées d'une photo|exiftool photo.jpg
+steghide|fichiers|cli|Steghide|Cache ou extrait un message dans une image|steghide info image.jpg
+yara|fichiers|cli|YARA|Repère des fichiers suspects selon des règles|yara regles.yar dossier/
+gdb|fichiers|cli|GDB|Débogue un programme pas à pas|gdb ./programme
+apktool|fichiers|cli|Apktool|Ouvre une application Android|apktool d application.apk
+gufw|defense|gui|Pare-feu|Règle le pare-feu d'iMuS|
+keepassxc|defense|gui|KeePassXC|Coffre-fort de mots de passe|
+lynis|defense|cli|Lynis|Audite la sécurité de ce PC|sudo lynis audit system
+tor|defense|cli|Tor|Réseau anonyme, éteint par défaut|sudo systemctl start tor
+proxychains4|defense|cli|ProxyChains|Fait passer un programme par Tor|proxychains4 curl https://check.torproject.org
+openvpn|defense|cli|OpenVPN|Se connecte à un VPN|sudo openvpn --config mon-vpn.ovpn
+wg|defense|cli|WireGuard|VPN moderne et rapide|sudo wg show

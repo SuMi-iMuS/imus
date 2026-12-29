@@ -1,0 +1,23 @@
+#!/bin/bash
+# Ouvre la fiche d'un outil du menu iMuS, puis laisse un terminal prêt à l'emploi.
+# Utilisation : imus-outil nmap
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+ligne=$(grep -m1 -- "^$1|" /usr/share/imus/outils.txt)
+if [ -z "$1" ] || [ -z "$ligne" ]; then
+    echo "Outil inconnu. Outils disponibles :"
+    grep -v '^#' /usr/share/imus/outils.txt | cut -d'|' -f1 | sort | column
+    exit 1
+fi
+IFS='|' read -r commande _ _ nom description exemple <<< "$ligne"
+
+ambre=$'\e[38;5;215m'; gras=$'\e[1m'; fin=$'\e[0m'
+printf '\n  %s%s%s\n  %s\n\n' "$gras$ambre" "$nom" "$fin" "$description"
+[ -n "$exemple" ] && printf '  Exemple : %s%s%s\n' "$gras" "$exemple" "$fin"
+if man -w "$commande" >/dev/null 2>&1; then
+    printf '  Aide    : man %s\n' "$commande"
+else
+    printf '  Aide    : %s --help\n' "$commande"
+fi
+printf '\n  À utiliser sur tes propres appareils, ou avec un accord écrit.\n\n'
+exec bash

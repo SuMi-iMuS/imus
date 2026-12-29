@@ -1,0 +1,4 @@
+# Wireshark : autorise les membres du groupe « wireshark » à capturer sans être root
+wireshark-common wireshark-common/install-setuid boolean true
+# macchanger : ne change pas l'adresse MAC tout seul
+macchanger macchanger/automatically_run boolean false

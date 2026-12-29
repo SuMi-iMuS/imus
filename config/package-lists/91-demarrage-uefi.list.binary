@@ -1,0 +1,2 @@
+# Copié dans l'ISO pour installer iMuS sans Internet (PC récents, UEFI et Secure Boot)
+grub-efi grub-efi-amd64-signed shim-signed

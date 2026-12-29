@@ -1,0 +1,43 @@
+desktop-image: "../splash.png"
+desktop-color: "#16202B"
+title-text: ""
+message-font: "Unifont Regular 16"
+terminal-font: "Unifont Regular 16"
+
++ boot_menu {
+	left = 25%
+	width = 50%
+	top = 58%
+	height = 26%
+	item_font = "Unifont Regular 16"
+	selected_item_font = "Unifont Regular 16"
+	item_color = "#A9B3BD"
+	selected_item_color = "#F2B441"
+	item_height = 24
+	item_padding = 0
+	item_spacing = 8
+	icon_width = 0
+	icon_height = 0
+	item_icon_space = 0
+}
+
++ label {
+	id = "__timeout__"
+	left = 25%
+	width = 50%
+	top = 88%
+	align = "center"
+	font = "Unifont Regular 16"
+	color = "#EFE6D2"
+	text = "Démarrage automatique dans %d s"
+}
+
++ label {
+	left = 25%
+	width = 50%
+	top = 93%
+	align = "center"
+	font = "Unifont Regular 16"
+	color = "#6F7D8A"
+	text = "Flèches pour choisir, Entrée pour valider"
+}

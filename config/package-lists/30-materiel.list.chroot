@@ -1,0 +1,6 @@
+# Pilotes (firmwares) pour que le Wi-Fi, le son et l'écran marchent sur un portable
+firmware-linux firmware-misc-nonfree intel-microcode amd64-microcode
+firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211
+firmware-mediatek firmware-libertas firmware-ti-connectivity bluez-firmware
+firmware-sof-signed firmware-intel-sound firmware-cirrus
+firmware-amd-graphics firmware-intel-graphics firmware-nvidia-graphics

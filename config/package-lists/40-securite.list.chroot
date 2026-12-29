@@ -1,0 +1,29 @@
+# Outils de sécurité. Pour qu'un outil apparaisse dans le menu iMuS, ajoute-le
+# aussi dans config/includes.chroot_after_packages/usr/share/imus/outils.txt
+
+# Découverte réseau
+nmap zenmap ncat masscan arp-scan netdiscover dnsrecon dnsenum fierce whois
+bind9-dnsutils traceroute mtr-tiny netcat-openbsd socat nbtscan snmp onesixtyone
+smbclient smbmap sslscan hping3
+
+# Applications web
+sqlmap nikto ffuf gobuster dirb wfuzz whatweb
+
+# Mots de passe
+john hashcat hashid hydra medusa ncrack crunch ophcrack
+
+# Wi-Fi
+aircrack-ng wifite reaver bully macchanger iw rfkill
+
+# Analyse du trafic
+wireshark tshark tcpdump ettercap-graphical bettercap dsniff
+
+# Analyse de fichiers et récupération
+binwalk foremost testdisk sleuthkit steghide libimage-exiftool-perl yara
+gdb apktool hexedit
+
+# Défense et vie privée
+lynis tor proxychains4 openvpn wireguard-tools
+
+# Bibliothèques Python
+python3-scapy python3-impacket

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Logo iMuS : un i et un M formés d'un ruban plié -->
+  <defs>
+    <linearGradient id="pied" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9A5310"/>
+      <stop offset="1" stop-color="#DB8A28"/>
+    </linearGradient>
+    <linearGradient id="gauche" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FBB748"/>
+      <stop offset="1" stop-color="#E8982C"/>
+    </linearGradient>
+    <linearGradient id="droite" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFBE4A"/>
+      <stop offset="1" stop-color="#FFD67C"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path d="M32 104 H72 V208 H32 Z" fill="url(#pied)"/>
+    <path d="M184 44 H224 V208 H184 Z" fill="url(#pied)"/>
+    <path d="M32 104 L128 150 V208 L32 162 Z" fill="url(#gauche)"/>
+    <path d="M224 44 L128 150 V208 L224 102 Z" fill="url(#droite)"/>
+    <circle cx="52" cy="62" r="22" fill="#FFCB63"/>
+  </g>
+</svg>

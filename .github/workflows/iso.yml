@@ -1,0 +1,90 @@
+# Construit et teste l'ISO d'iMuS sur les serveurs de GitHub.
+# Se lance à chaque modification de la recette, ou à la main :
+# onglet Actions > « ISO iMuS » > Run workflow.
+name: ISO iMuS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'config/**'
+      - 'artwork/**'
+      - 'tests/**'
+      - 'construire.sh'
+      - 'imus.conf'
+      - '.github/workflows/iso.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Construire l'ISO (30 à 60 minutes)
+        run: |
+          df -h /
+          sed -i 's/\r$//' construire.sh
+          sudo mkdir -p /var/tmp/imus
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/imus" \
+            -v /var/tmp/imus:/travail \
+            -e IMUS_TRAVAIL=/travail/construction \
+            debian:trixie bash /imus/construire.sh
+          sudo chown -R "$(id -u):$(id -g)" sortie
+
+      - name: Résumé
+        run: |
+          cd sortie
+          iso=$(ls iMuS-*.iso)
+          {
+            echo "### $iso"
+            echo "- Taille : $(du -h "$iso" | cut -f1)"
+            echo "- SHA-256 : \`$(cut -d' ' -f1 "$iso.sha256")\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Envoyée telle quelle, sans zip : prête à être écrite sur une clé USB
+      - name: Envoyer l'ISO
+        uses: actions/upload-artifact@v7
+        with:
+          path: sortie/iMuS-*.iso
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Tester l'ISO dans une machine virtuelle
+        run: |
+          sudo rm -rf /var/tmp/imus
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf
+          set -o pipefail
+          sudo python3 -u tests/test_iso.py sortie/iMuS-*.iso --captures captures | tee sortie/test.log
+
+      - name: Ajouter le résultat du test au résumé
+        if: always()
+        run: |
+          if [ -f sortie/test.log ]; then
+            { echo '```'; cat sortie/test.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Envoyer les captures d'écran et les journaux
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: captures-et-journaux
+          path: |
+            captures/
+            sortie/*.log
+            sortie/*.sha256
+          if-no-files-found: warn
+          retention-days: 30

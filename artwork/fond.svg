@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440">
+  <!-- Fond d'écran iMuS : le ruban du logo, agrandi, traverse l'écran -->
+  <defs>
+    <linearGradient id="pied" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9A5310"/>
+      <stop offset="1" stop-color="#DB8A28"/>
+    </linearGradient>
+    <linearGradient id="gauche" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FBB748"/>
+      <stop offset="1" stop-color="#E8982C"/>
+    </linearGradient>
+    <linearGradient id="droite" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFBE4A"/>
+      <stop offset="1" stop-color="#FFD67C"/>
+    </linearGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="#16202B"/>
+  <path d="M0 520 L1280 1000 V1440 H1100 L0 1028 Z" fill="#1B2733"/>
+  <path d="M2560 -200 L1280 1000 V1440 H1348 L2560 304 Z" fill="#213040"/>
+  <g transform="translate(1088 370) scale(1.5)">
+    <path d="M32 104 H72 V208 H32 Z" fill="url(#pied)"/>
+    <path d="M184 44 H224 V208 H184 Z" fill="url(#pied)"/>
+    <path d="M32 104 L128 150 V208 L32 162 Z" fill="url(#gauche)"/>
+    <path d="M224 44 L128 150 V208 L224 102 Z" fill="url(#droite)"/>
+    <circle cx="52" cy="62" r="22" fill="#FFCB63"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+# Internet
+firefox-esr firefox-esr-l10n-fr webext-ublock-origin-firefox
+thunderbird thunderbird-l10n-fr
+
+# Bureautique
+libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3
+libreoffice-l10n-fr hunspell-fr mythes-fr hyphen-fr
+
+# Images et vidéo
+vlc gimp ffmpeg
+
+# Système
+gparted gnome-disk-utility timeshift synaptic
+ufw gufw keepassxc
+ntfs-3g exfatprogs dosfstools smartmontools upower
+
+# Terminal
+git curl wget vim nano tmux htop btop fastfetch
+unzip 7zip unrar rsync file less man-db bash-completion openssh-client
+python3-pip python3-venv pipx build-essential

@@ -1,0 +1,77 @@
+#!/bin/sh
+# Fabrique le menu des outils à partir de /usr/share/imus/outils.txt
+set -e
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+LISTE=/usr/share/imus/outils.txt
+APPS=/usr/share/applications
+DOSSIERS=/usr/share/desktop-directories
+MANQUANTS=/usr/share/imus/outils-manquants.txt
+mkdir -p "$DOSSIERS"
+: > "$MANQUANTS"
+
+# --- Une icône par outil réellement installé
+while IFS='|' read -r commande categorie type nom description _; do
+    case "$commande" in ''|'#'*) continue ;; esac
+    if ! command -v "$commande" >/dev/null 2>&1; then
+        echo "ATTENTION : outil absent, retiré du menu : $commande"
+        echo "$commande" >> "$MANQUANTS"
+        continue
+    fi
+    if [ "$type" = gui ]; then
+        lancer="$commande"; terminal=false; icone="$commande"
+    else
+        lancer="imus-outil $commande"; terminal=true; icone=utilities-terminal
+    fi
+    cat > "$APPS/imus-$commande.desktop" <<FIN
+[Desktop Entry]
+Type=Application
+Name=$nom
+Comment=$description
+Exec=$lancer
+Icon=$icone
+Terminal=$terminal
+Categories=X-iMuS-$categorie;
+Keywords=imus;$commande;
+FIN
+done < "$LISTE"
+
+# --- Une rubrique par catégorie
+MENU=$(mktemp)
+{
+    echo '<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">'
+    echo '<Menu>'
+    echo '  <Name>Xfce</Name>'
+} > "$MENU"
+
+rubrique() {   # rubrique CATEGORIE TITRE ICONE
+    cat > "$DOSSIERS/imus-$1.directory" <<FIN
+[Desktop Entry]
+Type=Directory
+Name=$2
+Icon=$3
+FIN
+    cat >> "$MENU" <<FIN
+  <Menu>
+    <Name>iMuS-$1</Name>
+    <Directory>imus-$1.directory</Directory>
+    <Include><Category>X-iMuS-$1</Category></Include>
+  </Menu>
+FIN
+}
+rubrique reseau      "01 Découverte réseau"     network-workgroup
+rubrique web         "02 Applications web"      applications-internet
+rubrique motsdepasse "03 Mots de passe"         dialog-password
+rubrique wifi        "04 Wi-Fi"                 network-wireless
+rubrique trafic      "05 Analyse du trafic"     utilities-system-monitor
+rubrique fichiers    "06 Fichiers et récupération" drive-harddisk
+rubrique defense     "07 Défense et vie privée" security-high
+echo '</Menu>' >> "$MENU"
+
+# Selon sa version, XFCE lit l'un ou l'autre de ces dossiers
+for d in /etc/xdg/menus/applications-merged /etc/xdg/menus/xfce-applications-merged; do
+    mkdir -p "$d"
+    install -m 644 "$MENU" "$d/imus.menu"
+done
+rm -f "$MENU"
+
+echo "Menu iMuS : $(ls "$APPS"/imus-*.desktop | wc -l) outils, $(wc -l < "$MANQUANTS") absent(s)"

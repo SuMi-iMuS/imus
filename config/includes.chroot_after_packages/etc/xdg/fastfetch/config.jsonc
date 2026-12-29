@@ -1,0 +1,13 @@
+{
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/imus/logo.txt",
+    "color": { "1": "38;5;215", "2": "38;5;180" },
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": { "color": { "keys": "38;5;215", "title": "38;5;215" } },
+  "modules": [
+    "title", "separator", "os", "kernel", "uptime", "packages", "shell",
+    "de", "terminal", "cpu", "gpu", "memory", "disk", "battery", "localip"
+  ]
+}

@@ -1,0 +1,50 @@
+#!/bin/sh
+# Règle l'installateur graphique (Calamares) pour iMuS.
+# Chaque modification est vérifiée : si Debian change ses fichiers, la
+# construction s'arrête ici au lieu de produire un installateur cassé.
+set -e
+C=/etc/calamares
+
+verifier() {   # verifier MOTIF FICHIER
+    grep -qE -- "$1" "$2" || { echo "ERREUR : « $1 » introuvable dans $2"; exit 1; }
+}
+
+# --- Thème iMuS et dernière étape (dépôts, nettoyage)
+sed -i 's/^branding:.*/branding: imus/' $C/settings.conf
+if grep -q '^instances:' $C/settings.conf; then
+    sed -i 's/^instances:.*/&\n- id: imus\n  module: shellprocess\n  config: shellprocess-imus.conf/' $C/settings.conf
+else
+    sed -i 's/^sequence:/instances:\n- id: imus\n  module: shellprocess\n  config: shellprocess-imus.conf\n\nsequence:/' $C/settings.conf
+fi
+sed -i 's/^\( *\)- sources-final *$/&\n\1- shellprocess@imus/' $C/settings.conf
+verifier '^branding: imus$' $C/settings.conf
+verifier '^- id: imus$' $C/settings.conf
+verifier '^ *- shellprocess@imus$' $C/settings.conf
+
+# --- Dossier EFI « debian », obligatoire pour démarrer avec Secure Boot
+sed -i '/^#* *efiBootloaderId:/d' $C/modules/bootloader.conf
+printf '\nefiBootloaderId: "debian"\n' >> $C/modules/bootloader.conf
+verifier '^efiBootLoader: *"?grub' $C/modules/bootloader.conf
+
+# --- Page d'accueil : pas de liens Debian, 20 Go demandés
+sed -i -e 's/^\(show[A-Za-z]*Url:\).*/\1 false/' \
+       -e 's/^\( *requiredStorage:\).*/\1 20/' $C/modules/welcome.conf
+verifier '^ *requiredStorage: 20$' $C/modules/welcome.conf
+
+# --- Le premier utilisateur peut capturer le trafic avec Wireshark
+sed -i 's/^\( *\)- sudo *$/&\n\1- wireshark/' $C/modules/users.conf
+verifier '^ *- wireshark$' $C/modules/users.conf
+
+# --- Icône « Installer iMuS » (copiée sur le bureau de la session live)
+L=/usr/share/applications/calamares-install-debian.desktop
+sed -i -e '/^\(Name\|GenericName\|Comment\)\[/d' \
+       -e 's/^Name=.*/Name=Install iMuS\nName[fr]=Installer iMuS/' \
+       -e 's/^GenericName=.*/GenericName=iMuS installer\nGenericName[fr]=Installateur iMuS/' \
+       -e 's/^Comment=.*/Comment=Install iMuS on this computer\nComment[fr]=Installer iMuS sur cet ordinateur/' \
+       -e 's/^Icon=.*/Icon=imus/' $L
+verifier '^Name\[fr\]=Installer iMuS$' $L
+
+# --- Fichiers du thème
+for f in branding.desc show.qml logo.png banniere.png; do
+    [ -f $C/branding/imus/$f ] || { echo "ERREUR : $f manque au thème de l'installateur"; exit 1; }
+done

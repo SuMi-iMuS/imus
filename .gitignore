@@ -1,0 +1,7 @@
+sortie/
+captures/
+*.iso
+
+# Essais de logo, gardés seulement sur ce PC
+artwork/logos.html
+artwork/palettes.html
