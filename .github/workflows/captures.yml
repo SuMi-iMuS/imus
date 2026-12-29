@@ -1,0 +1,45 @@
+# Prend des captures d'écran d'une ISO déjà construite. À lancer à la main :
+# onglet Actions > « Captures iMuS » > Run workflow, avec le numéro de la construction.
+name: Captures iMuS
+
+on:
+  workflow_dispatch:
+    inputs:
+      construction:
+        description: Numéro de la construction (à la fin de son adresse)
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  captures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ inputs.construction }}
+          github-token: ${{ github.token }}
+          pattern: iMuS-*.iso
+          merge-multiple: true
+          path: iso
+
+      - name: Photographier iMuS
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf
+          iso=$(find iso -type f -name '*.iso' | head -n 1)
+          ls -lh "$iso"
+          sudo python3 -u presentation/captures.py "$iso" captures
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: captures
+          path: captures/
