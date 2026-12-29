@@ -40,6 +40,39 @@ CONTROLES = [
      f"find {POOL} -name 'grub-efi-amd64_*.deb' | grep -q ."),
 ]
 
+# Sécurité. IMAGE est le système tel qu'il sera copié sur le disque.
+IMAGE = "/run/live/rootfs/filesystem.squashfs"
+SECURITE = [
+    ("aucun service n'écoute le réseau",
+     "! ss -H -tulnp | grep -vE '(127\\.[0-9.]+|\\[::1\\])(%[a-z0-9]+)?:[0-9]+ ' | grep -vE ':(68|546) '"),
+    ("cups-browsed et avahi sont éteints",
+     "! systemctl is-active cups-browsed.service avahi-daemon.service avahi-daemon.socket"),
+    ("le noyau est durci",
+     "test \"$(sysctl -n kernel.yama.ptrace_scope kernel.kptr_restrict kernel.dmesg_restrict "
+     "kernel.kexec_load_disabled net.ipv4.conf.all.accept_redirects | tr -d '\\n')\" = 11110"),
+    ("AppArmor est actif", "aa-status --enabled"),
+    ("les mises à jour automatiques sont réglées",
+     "apt-config dump | grep -q '^APT::Periodic::Unattended-Upgrade \"1\"' && "
+     "systemctl is-enabled apt-daily.timer apt-daily-upgrade.timer"),
+    ("elles visent les correctifs de sécurité Debian",
+     "unattended-upgrade --dry-run --debug 2>&1 | grep -i 'allowed origins' | grep trixie-security"),
+    ("elles sont en pause dans la session live",
+     "! systemctl is-active apt-daily.timer apt-daily-upgrade.timer"),
+    ("aucun compte ni mot de passe n'est livré dans l'image",
+     f"test -s {IMAGE}/etc/shadow && ! awk -F: '$2 !~ /^[!*]/' {IMAGE}/etc/shadow | grep . && "
+     f"! awk -F: '$3 >= 1000 && $3 < 60000' {IMAGE}/etc/passwd | grep ."),
+    ("aucune clé privée n'est livrée dans l'image",
+     f"test -d {IMAGE}/etc && ! find {IMAGE}/etc/ssh {IMAGE}/etc/ssl/private {IMAGE}/var/lib/tor "
+     "-type f \\( -name '*_key' -o -name '*.key' \\) 2>/dev/null | grep ."),
+    ("sudo demandera un mot de passe une fois installé",
+     f"test -d {IMAGE}/etc/sudoers.d && ! grep -rs NOPASSWD {IMAGE}/etc/sudoers {IMAGE}/etc/sudoers.d"),
+    ("l'installateur exige 8 caractères", "grep -q '^ *minLength: 8$' /etc/calamares/modules/users.conf"),
+    ("l'étape finale de l'installation fonctionne",
+     "/usr/lib/imus/apres-installation > /tmp/apres.log 2>&1; "
+     "! command -v calamares && apt-get update 2>&1 | tee /tmp/maj.log | tail -n 5 && "
+     "! grep -E '^(E|W|Err)' /tmp/maj.log && apt-cache policy | grep -q 'trixie-security/non-free-firmware'"),
+]
+
 
 class Machine:
     """Une machine virtuelle QEMU démarrée sur l'ISO."""
@@ -224,6 +257,20 @@ def tester(iso, nom, uefi, captures):
         _, journal = machine.executer("tail -n 15 /tmp/calamares.log")
         noter("l'installateur s'ouvre", code == 0, journal)
         machine.capturer(f"{prefixe}-3-installateur.png")
+        machine.executer("pkill -x calamares")
+
+        if uefi:   # une fois suffit : le système est le même dans les deux modes
+            print("  --- Sécurité", flush=True)
+            for description, commande in SECURITE:
+                code, texte = machine.executer(commande, 240)
+                noter(description, code == 0, texte[-1500:])
+            _, texte = machine.executer(
+                f"find {IMAGE} -xdev -type f -perm /6000 | sed 's|^{IMAGE}||' | sort | tr '\\n' ' '", 120)
+            print(f"  Programmes à droits élevés : {texte}", flush=True)
+            _, texte = machine.executer(
+                "lynis audit system --quick --no-colors > /tmp/lynis.txt 2>&1; "
+                "grep -E '^(warning|hardening_index)' /var/log/lynis-report.dat", 300)
+            print("  Audit Lynis :\n    " + texte.replace("\n", "\n    "), flush=True)
     except (RuntimeError, OSError) as probleme:
         noter("le test est allé au bout", False, str(probleme))
     finally:

@@ -26,7 +26,7 @@ apt-get update -q
 apt-get install -y -q --no-install-recommends \
     live-build debootstrap debian-archive-keyring apt-utils ca-certificates \
     cpio wget file rsync xz-utils zstd squashfs-tools xorriso mtools dosfstools \
-    librsvg2-bin
+    librsvg2-bin grub-common
 
 etape "Préparation de la recette dans $TRAVAIL"
 rm -rf "$TRAVAIL"
@@ -58,6 +58,9 @@ dessiner logo.svg       200 "$INC/usr/share/imus/logo-demarrage.png"
 dessiner logo.svg       256 "$INC/etc/calamares/branding/imus/logo.png"
 dessiner banniere.svg   900 "$INC/etc/calamares/branding/imus/banniere.png"
 install -D -m 644 "$ICI/artwork/logo.svg" "$INC/usr/share/icons/hicolor/scalable/apps/imus.svg"
+
+# Police du menu de démarrage, avec les accents
+install -D -m 644 /usr/share/grub/unicode.pf2 config/bootloaders/grub-pc/fonts/unicode.pf2
 
 etape "Configuration"
 lb config \

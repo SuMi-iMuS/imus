@@ -90,3 +90,9 @@ fi
 sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 grep -q '^ENABLED=yes' /etc/ufw/ufw.conf
 systemctl disable tor.service || true
+
+# Deux services de découverte d'imprimantes qui écoutent le réseau. cups-browsed
+# a permis de prendre le contrôle d'un PC à distance (CVE-2024-47176) : bloqué.
+# avahi est seulement éteint, pour pouvoir le rallumer si besoin.
+systemctl disable cups-browsed.service avahi-daemon.service avahi-daemon.socket
+systemctl mask cups-browsed.service

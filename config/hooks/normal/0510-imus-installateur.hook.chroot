@@ -35,6 +35,11 @@ verifier '^ *requiredStorage: 20$' $C/modules/welcome.conf
 sed -i 's/^\( *\)- sudo *$/&\n\1- wireshark/' $C/modules/users.conf
 verifier '^ *- wireshark$' $C/modules/users.conf
 
+# --- Mot de passe de 8 caractères au moins (Debian accepte une seule lettre)
+sed -i -e 's/^\( *minLength:\).*/\1 8/' -e 's/^\( *- minlen=\).*/\18/' $C/modules/users.conf
+verifier '^ *minLength: 8$' $C/modules/users.conf
+verifier '^ *- minlen=8$' $C/modules/users.conf
+
 # --- Icône « Installer iMuS » (copiée sur le bureau de la session live)
 L=/usr/share/applications/calamares-install-debian.desktop
 sed -i -e '/^\(Name\|GenericName\|Comment\)\[/d' \

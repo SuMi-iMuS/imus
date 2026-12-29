@@ -1,0 +1,10 @@
+// Les correctifs de sécurité s'installent tout seuls, chaque jour.
+// (Mis en pause dans la session live, voir systemd/system/apt-daily*.timer.d)
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+
+// Noms écrits en toutes lettres : iMuS ne s'appelle plus « Debian »
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Debian,codename=trixie-security,label=Debian-Security";
+    "origin=Debian,codename=trixie,label=Debian";
+};

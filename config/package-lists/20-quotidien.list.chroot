@@ -11,7 +11,7 @@ vlc gimp ffmpeg
 
 # Système
 gparted gnome-disk-utility timeshift synaptic
-ufw gufw keepassxc
+ufw gufw keepassxc unattended-upgrades
 ntfs-3g exfatprogs dosfstools smartmontools upower
 
 # Terminal

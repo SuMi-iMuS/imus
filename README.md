@@ -43,12 +43,30 @@ Session d'essai : utilisateur `imus`, mot de passe `live`.
 
 Double-clique sur **Installer iMuS** sur le bureau et suis les étapes. Il faut 20 Go libres.
 
-Mise à jour ensuite, dans un terminal :
+**Coche « Chiffrer le système »** à l'étape des partitions. Sans chiffrement, celui qui vole le portable peut lire tous tes fichiers, même sans ton mot de passe.
+
+Les correctifs de sécurité s'installent ensuite tout seuls. Pour tout mettre à jour toi-même, dans un terminal :
 
 ```
 sudo apt update
 sudo apt full-upgrade
 ```
+
+## Sécurité
+
+Vérifié à chaque construction, dans iMuS en marche :
+
+- le pare-feu est actif et aucun service n'écoute le réseau ;
+- les mises à jour de sécurité sont automatiques ;
+- le noyau est durci et AppArmor est actif ;
+- aucun compte, mot de passe ou clé n'est livré dans l'ISO ;
+- Secure Boot fonctionne.
+
+La recherche d'imprimantes réseau est éteinte. Pour l'activer chez toi : `sudo systemctl enable --now avahi-daemon`.
+
+La session d'essai a un mot de passe connu de tous (`live`) : ne t'en sers pas pour des choses privées.
+
+Une ISO vieillit : au-delà d'un mois, relance la construction (onglet **Actions**, puis **Run workflow**) avant d'installer.
 
 ## Personnaliser
 

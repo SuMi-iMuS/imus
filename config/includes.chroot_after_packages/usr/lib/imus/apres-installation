@@ -27,4 +27,10 @@ FIN
 DEBIAN_FRONTEND=noninteractive apt-get -y purge calamares || true
 rm -rf /etc/calamares
 
+# 3. L'agent des machines virtuelles donne les pleins pouvoirs à la machine
+#    hôte : inutile sur un vrai PC
+if ! systemd-detect-virt --quiet --vm; then
+    DEBIAN_FRONTEND=noninteractive apt-get -y purge qemu-guest-agent spice-vdagent || true
+fi
+
 exit 0
