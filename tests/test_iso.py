@@ -55,7 +55,10 @@ SECURITE = [
      "apt-config dump | grep -q '^APT::Periodic::Unattended-Upgrade \"1\"' && "
      "systemctl is-enabled apt-daily.timer apt-daily-upgrade.timer"),
     ("elles visent les correctifs de sécurité Debian",
-     "unattended-upgrade --dry-run --debug 2>&1 | grep -i 'allowed origins' | grep trixie-security"),
+     # LC_ALL=C : sans cela, les messages sont en français
+     "{ LC_ALL=C unattended-upgrade --dry-run --debug > /tmp/uu.log 2>&1 && "
+     "grep 'Allowed origins' /tmp/uu.log | grep -q 'codename=trixie-security'; } || "
+     "{ tail -n 15 /tmp/uu.log; false; }"),
     ("elles sont en pause dans la session live",
      "! systemctl is-active apt-daily.timer apt-daily-upgrade.timer"),
     ("aucun compte ni mot de passe n'est livré dans l'image",
