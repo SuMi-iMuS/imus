@@ -106,7 +106,6 @@ If you install iMuS one day, turn on disk encryption in the installer. Without i
 
 After each build, GitHub starts the ISO in a virtual machine, once as a recent PC (UEFI with Secure Boot) and once as an older PC (BIOS). It checks the desktop, the tools and the security settings, and takes screenshots.
 
-**Not tested yet:** a full installation on a disk, and real hardware such as Wi-Fi cards, sound and touchpads.
 
 If something does not work, please [open an issue](https://github.com/SuMi-iMuS/imus/issues) with your computer model and a photo of the screen.
 
